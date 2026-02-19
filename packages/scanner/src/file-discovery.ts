@@ -1,0 +1,44 @@
+import fg from "fast-glob";
+import path from "node:path";
+
+const DEFAULT_PATTERNS = ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"];
+
+const DEFAULT_IGNORE = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/build/**",
+  "**/.git/**",
+  "**/.next/**",
+  "**/.lensy/**",
+  "**/*.min.js",
+  "**/*.d.ts",
+  "**/coverage/**",
+  "**/__snapshots__/**",
+];
+
+export interface DiscoverOptions {
+  include?: string[];
+  ignore?: string[];
+}
+
+/**
+ * Discover source files in a project directory using fast-glob.
+ * Returns absolute file paths sorted for deterministic output.
+ */
+export async function discoverFiles(
+  rootPath: string,
+  options?: DiscoverOptions
+): Promise<string[]> {
+  const patterns = options?.include ?? DEFAULT_PATTERNS;
+  const ignore = [...DEFAULT_IGNORE, ...(options?.ignore ?? [])];
+
+  const files = await fg(patterns, {
+    cwd: path.resolve(rootPath),
+    absolute: true,
+    ignore,
+    dot: false,
+    onlyFiles: true,
+  });
+
+  return files.sort();
+}

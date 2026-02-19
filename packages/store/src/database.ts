@@ -1,0 +1,50 @@
+import path from "node:path";
+import fs from "node:fs";
+import Database from "better-sqlite3";
+import { SCHEMA_SQL } from "./schema.js";
+
+const LENSY_DIR = ".lensy";
+const DB_NAME = "store.db";
+
+/**
+ * Create or open the Lensy database for a project.
+ * Creates .lensy/ directory if it doesn't exist, runs schema, enables WAL mode.
+ */
+export function createDatabase(projectRoot: string): Database.Database {
+  const lensyDir = path.join(projectRoot, LENSY_DIR);
+  if (!fs.existsSync(lensyDir)) {
+    fs.mkdirSync(lensyDir, { recursive: true });
+  }
+
+  const dbPath = path.join(lensyDir, DB_NAME);
+  const db = new Database(dbPath);
+
+  // WAL mode for better concurrent read performance
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+
+  // Run schema (CREATE IF NOT EXISTS is idempotent)
+  db.exec(SCHEMA_SQL);
+
+  return db;
+}
+
+/**
+ * Open an existing Lensy database (read-only, for the server).
+ * Throws if the database doesn't exist.
+ */
+export function openDatabase(dbPath: string): Database.Database {
+  if (!fs.existsSync(dbPath)) {
+    throw new Error(`Database not found: ${dbPath}`);
+  }
+
+  const db = new Database(dbPath, { readonly: true });
+  db.pragma("foreign_keys = ON");
+
+  return db;
+}
+
+/** Get the default database path for a project root. */
+export function getDbPath(projectRoot: string): string {
+  return path.join(projectRoot, LENSY_DIR, DB_NAME);
+}

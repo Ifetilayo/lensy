@@ -1,0 +1,31 @@
+{
+  "name": "@lensy/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "lensy": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lensy/scanner": "workspace:*",
+    "@lensy/graph": "workspace:*",
+    "@lensy/store": "workspace:*",
+    "@lensy/server": "workspace:*",
+    "@lensy/ui": "workspace:*",
+    "commander": "^13.1.0",
+    "chalk": "^5.4.1",
+    "ora": "^8.2.0",
+    "open": "^10.1.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "tsup": "^8.4.0",
+    "vitest": "^3.0.5"
+  }
+}
