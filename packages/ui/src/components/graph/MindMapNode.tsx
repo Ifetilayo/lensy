@@ -31,6 +31,7 @@ function MindMapNodeInner({ data }: NodeProps) {
     isExpanded,
     isExpandable,
     isSelected,
+    subtitle,
   } = data as unknown as MindMapNodeData;
 
   const color = NODE_COLORS[nodeType] ?? NODE_COLORS.file;
@@ -50,10 +51,11 @@ function MindMapNodeInner({ data }: NodeProps) {
       {/* Node body */}
       <div
         className={cn(
-          "flex items-center gap-2 px-3 py-2 rounded-lg",
+          "flex items-center gap-2 px-3 rounded-lg",
           "border transition-all duration-150 cursor-pointer select-none",
           "min-w-[100px] max-w-[220px]",
           "bg-canvas hover:bg-raised/80",
+          subtitle ? "py-1.5" : "py-2",
           isSelected
             ? "border-current shadow-sm ring-1 ring-current/20"
             : "border-divider hover:border-ink-faint/40"
@@ -89,20 +91,27 @@ function MindMapNodeInner({ data }: NodeProps) {
           />
         )}
 
-        {/* Label */}
-        <span
-          className={cn(
-            "truncate text-[12px] leading-tight",
-            isDir
-              ? "font-medium text-ink"
-              : "font-mono text-ink-muted"
+        {/* Label + subtitle */}
+        <div className="min-w-0 flex-1">
+          <span
+            className={cn(
+              "truncate text-[12px] leading-tight block",
+              isDir
+                ? "font-medium text-ink"
+                : "font-mono text-ink-muted"
+            )}
+          >
+            {prefix && (
+              <span className="text-ink-faint mr-1">{prefix}</span>
+            )}
+            {label}
+          </span>
+          {subtitle && !isDir && !isFile && (
+            <span className="block text-[10px] text-ink-faint truncate leading-tight mt-0.5">
+              {subtitle}
+            </span>
           )}
-        >
-          {prefix && (
-            <span className="text-ink-faint mr-1">{prefix}</span>
-          )}
-          {label}
-        </span>
+        </div>
       </div>
 
       {/* Source handle (right side — outgoing edge to children) */}

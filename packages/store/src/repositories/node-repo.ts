@@ -5,11 +5,12 @@ export class NodeRepository {
   private insertStmt: Database.Statement;
   private getAllStmt: Database.Statement;
   private getByIdStmt: Database.Statement;
+  private searchStmt: Database.Statement;
 
   constructor(private db: Database.Database) {
     this.insertStmt = db.prepare(`
-      INSERT OR REPLACE INTO nodes (id, snapshot_id, type, name, file_path, start_line, end_line, parent_id, signature, tags, content_hash)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT OR REPLACE INTO nodes (id, snapshot_id, type, name, file_path, start_line, end_line, parent_id, signature, tags, content_hash, documentation, ai_summary)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     this.getAllStmt = db.prepare(`
@@ -18,6 +19,10 @@ export class NodeRepository {
 
     this.getByIdStmt = db.prepare(`
       SELECT * FROM nodes WHERE id = ? AND snapshot_id = ?
+    `);
+
+    this.searchStmt = db.prepare(`
+      SELECT * FROM nodes WHERE snapshot_id = ? AND (name LIKE ? OR file_path LIKE ?)
     `);
   }
 
@@ -35,7 +40,9 @@ export class NodeRepository {
           node.parentId ?? null,
           node.signature ?? null,
           JSON.stringify(node.tags),
-          node.contentHash ?? null
+          node.contentHash ?? null,
+          node.documentation ? JSON.stringify(node.documentation) : null,
+          node.aiSummary ?? null
         );
       }
     });
@@ -52,6 +59,12 @@ export class NodeRepository {
     if (!row) return undefined;
     return mapRow(row);
   }
+
+  search(snapshotId: string, query: string): Node[] {
+    const pattern = `%${query}%`;
+    const rows = this.searchStmt.all(snapshotId, pattern, pattern) as NodeRow[];
+    return rows.map(mapRow);
+  }
 }
 
 interface NodeRow {
@@ -66,6 +79,17 @@ interface NodeRow {
   signature: string | null;
   tags: string;
   content_hash: string | null;
+  documentation: string | null;
+  ai_summary: string | null;
+}
+
+function safeJsonParse<T>(json: string | null, fallback: T): T {
+  if (!json) return fallback;
+  try {
+    return JSON.parse(json);
+  } catch {
+    return fallback;
+  }
 }
 
 function mapRow(row: NodeRow): Node {
@@ -78,7 +102,9 @@ function mapRow(row: NodeRow): Node {
     endLine: row.end_line,
     parentId: row.parent_id ?? undefined,
     signature: row.signature ?? undefined,
-    tags: JSON.parse(row.tags),
+    tags: safeJsonParse(row.tags, []),
     contentHash: row.content_hash ?? undefined,
+    documentation: safeJsonParse(row.documentation, undefined),
+    aiSummary: row.ai_summary ?? undefined,
   };
 }

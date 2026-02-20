@@ -1,5 +1,7 @@
 /** SQL schema for the Lensy store. */
 
+export const SCHEMA_VERSION = 2;
+
 export const SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS snapshots (
     id TEXT PRIMARY KEY,
@@ -23,6 +25,8 @@ export const SCHEMA_SQL = `
     signature TEXT,
     tags TEXT NOT NULL DEFAULT '[]',
     content_hash TEXT,
+    documentation TEXT,
+    ai_summary TEXT,
     PRIMARY KEY (id, snapshot_id),
     FOREIGN KEY (snapshot_id) REFERENCES snapshots(id) ON DELETE CASCADE
   );
@@ -37,10 +41,33 @@ export const SCHEMA_SQL = `
     FOREIGN KEY (snapshot_id) REFERENCES snapshots(id) ON DELETE CASCADE
   );
 
+  CREATE TABLE IF NOT EXISTS documents (
+    dir_path TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    title TEXT,
+    headings TEXT,
+    content TEXT NOT NULL,
+    snapshot_id TEXT NOT NULL,
+    PRIMARY KEY (dir_path, file_name, snapshot_id),
+    FOREIGN KEY (snapshot_id) REFERENCES snapshots(id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS llm_cache (
+    content_hash TEXT NOT NULL,
+    prompt_type TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    response TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (content_hash, prompt_type)
+  );
+
   CREATE INDEX IF NOT EXISTS idx_nodes_snapshot ON nodes(snapshot_id);
   CREATE INDEX IF NOT EXISTS idx_nodes_type ON nodes(snapshot_id, type);
   CREATE INDEX IF NOT EXISTS idx_nodes_file ON nodes(snapshot_id, file_path);
+  CREATE INDEX IF NOT EXISTS idx_nodes_name ON nodes(snapshot_id, name);
   CREATE INDEX IF NOT EXISTS idx_edges_snapshot ON edges(snapshot_id);
   CREATE INDEX IF NOT EXISTS idx_edges_source ON edges(snapshot_id, source);
   CREATE INDEX IF NOT EXISTS idx_edges_target ON edges(snapshot_id, target);
+  CREATE INDEX IF NOT EXISTS idx_documents_snapshot ON documents(snapshot_id);
 `;

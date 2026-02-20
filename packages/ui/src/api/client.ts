@@ -3,6 +3,8 @@ import type {
   NodeResponse,
   SourceResponse,
   StatsResponse,
+  DocumentResponse,
+  SearchResponse,
 } from "./types";
 
 const BASE = "/api";
@@ -36,5 +38,27 @@ export async function fetchSource(
 export async function fetchStats(): Promise<StatsResponse> {
   const res = await fetch(`${BASE}/stats`);
   if (!res.ok) throw new Error(`Failed to fetch stats: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchDocs(dirPath?: string): Promise<DocumentResponse[]> {
+  const params = new URLSearchParams();
+  if (dirPath !== undefined) params.set("dir", dirPath);
+
+  const url = params.toString() ? `${BASE}/docs?${params}` : `${BASE}/docs`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to fetch docs: ${res.statusText}`);
+  return res.json();
+}
+
+export async function searchNodes(
+  query: string,
+  type?: string
+): Promise<SearchResponse> {
+  const params = new URLSearchParams({ q: query });
+  if (type) params.set("type", type);
+
+  const res = await fetch(`${BASE}/search?${params}`);
+  if (!res.ok) throw new Error(`Failed to search: ${res.statusText}`);
   return res.json();
 }

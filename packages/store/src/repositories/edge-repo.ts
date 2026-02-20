@@ -56,10 +56,18 @@ interface EdgeRow {
 }
 
 function mapRow(row: EdgeRow): Edge {
+  let metadata: Record<string, string> | undefined;
+  if (row.metadata) {
+    try {
+      metadata = JSON.parse(row.metadata);
+    } catch {
+      metadata = undefined;
+    }
+  }
   return {
     source: row.source,
     target: row.target,
     type: row.type as Edge["type"],
-    metadata: row.metadata ? JSON.parse(row.metadata) : undefined,
+    metadata,
   };
 }

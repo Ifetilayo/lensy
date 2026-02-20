@@ -1,17 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { RawFileData } from "@lensy/graph";
-import { discoverFiles } from "./file-discovery.js";
+import type { RawFileData, RawDocument } from "@lensy/graph";
+import { discoverFiles, discoverDocFiles } from "./file-discovery.js";
 import { parseFile } from "./parser.js";
 import { visitFunctions } from "./visitors/function-visitor.js";
 import { visitClasses } from "./visitors/class-visitor.js";
 import { visitImports } from "./visitors/import-visitor.js";
 import { visitExports } from "./visitors/export-visitor.js";
+import { visitMarkdown } from "./visitors/markdown-visitor.js";
 import type { ScanOptions, ScanResult, ScanError } from "./types.js";
 
 /**
  * Scan a project directory: discover files, parse each with tree-sitter,
  * and extract functions, classes, imports, and exports.
+ * Also discovers and parses documentation files (README, etc.).
  *
  * Gracefully handles parse errors per file — logs a warning and continues.
  */
@@ -64,8 +66,33 @@ export async function scanProject(
     }
   }
 
+  // Discover and parse documentation files
+  const documents: RawDocument[] = [];
+  try {
+    const docPaths = await discoverDocFiles(absRoot, options?.ignore);
+    for (const docPath of docPaths) {
+      try {
+        const content = fs.readFileSync(docPath, "utf-8");
+        const relativePath = path.relative(absRoot, docPath);
+        const doc = visitMarkdown(content, docPath, relativePath);
+        documents.push(doc);
+      } catch (err) {
+        errors.push({
+          filePath: path.relative(absRoot, docPath),
+          error: `Doc parse error: ${err instanceof Error ? err.message : String(err)}`,
+        });
+      }
+    }
+  } catch (err) {
+    errors.push({
+      filePath: "(doc discovery)",
+      error: `Doc discovery failed: ${err instanceof Error ? err.message : String(err)}`,
+    });
+  }
+
   return {
     files,
+    documents,
     errors,
     duration: Date.now() - start,
   };

@@ -1,14 +1,16 @@
 import type { StatsResponse } from "../../api/types";
 import type { Theme } from "../../hooks/useTheme";
 import { Sun, Moon, Activity } from "lucide-react";
+import { SearchBar } from "../search/SearchBar";
 
 interface HeaderProps {
   stats: StatsResponse | null;
   theme: Theme;
   onToggleTheme: () => void;
+  onSearchSelect: (nodeId: string) => void;
 }
 
-export function Header({ stats, theme, onToggleTheme }: HeaderProps) {
+export function Header({ stats, theme, onToggleTheme, onSearchSelect }: HeaderProps) {
   return (
     <header className="h-12 border-b border-divider bg-canvas flex items-center px-5 justify-between shrink-0 z-30 relative">
       {/* Left: logo + project name */}
@@ -19,31 +21,27 @@ export function Header({ stats, theme, onToggleTheme }: HeaderProps) {
         </span>
       </div>
 
-      {/* Center: stats */}
-      {stats && (
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-5 text-[11px] text-ink-faint">
-          <span>
-            <strong className="text-ink-muted font-semibold">
-              {stats.fileCount}
-            </strong>{" "}
-            files
-          </span>
-          <span className="text-divider">|</span>
-          <span>
-            <strong className="text-ink-muted font-semibold">
-              {stats.nodeCount}
-            </strong>{" "}
-            nodes
-          </span>
-          <span className="text-divider">|</span>
-          <span>
-            <strong className="text-ink-muted font-semibold">
-              {stats.edgeCount}
-            </strong>{" "}
-            edges
-          </span>
-        </div>
-      )}
+      {/* Center: search bar + stats */}
+      <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-4">
+        <SearchBar onSelect={onSearchSelect} />
+        {stats && (
+          <div className="flex items-center gap-4 text-[11px] text-ink-faint">
+            <span>
+              <strong className="text-ink-muted font-semibold">
+                {stats.fileCount}
+              </strong>{" "}
+              files
+            </span>
+            <span className="text-divider">|</span>
+            <span>
+              <strong className="text-ink-muted font-semibold">
+                {stats.nodeCount}
+              </strong>{" "}
+              nodes
+            </span>
+          </div>
+        )}
+      </div>
 
       {/* Right: theme toggle */}
       <button

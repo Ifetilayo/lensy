@@ -4,9 +4,10 @@ import type {
   RawClass,
   RawImport,
   RawExport,
+  RawDocument,
 } from "@lensy/graph";
 
-export type { RawFileData, RawFunction, RawClass, RawImport, RawExport };
+export type { RawFileData, RawFunction, RawClass, RawImport, RawExport, RawDocument };
 
 export interface ScanOptions {
   /** Glob patterns for files to include */
@@ -19,6 +20,7 @@ export interface ScanOptions {
 
 export interface ScanResult {
   files: RawFileData[];
+  documents: RawDocument[];
   errors: ScanError[];
   duration: number;
 }

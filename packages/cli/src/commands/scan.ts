@@ -12,6 +12,7 @@ import {
   NodeRepository,
   EdgeRepository,
   SnapshotRepository,
+  DocumentRepository,
 } from "@lensy/store";
 import { startServer } from "@lensy/server";
 
@@ -58,6 +59,13 @@ export const scanCommand = new Command("scan")
       }
     }
 
+    // Report documentation discovery
+    if (scanResult.documents.length > 0) {
+      console.log(
+        chalk.dim(`  Found ${scanResult.documents.length} documentation file(s)`)
+      );
+    }
+
     // 2. Build graph
     const graphSpinner = ora("Building code graph...").start();
 
@@ -74,8 +82,12 @@ export const scanCommand = new Command("scan")
       totalLines,
     });
 
+    // Count documented nodes
+    const documentedCount = graph.nodes.filter((n) => n.documentation).length;
+
     graphSpinner.succeed(
-      `Built graph: ${chalk.bold(graph.nodes.length)} nodes, ${chalk.bold(graph.edges.length)} edges`
+      `Built graph: ${chalk.bold(graph.nodes.length)} nodes, ${chalk.bold(graph.edges.length)} edges` +
+        (documentedCount > 0 ? `, ${chalk.bold(documentedCount)} documented` : "")
     );
 
     // 3. Store in SQLite
@@ -85,6 +97,7 @@ export const scanCommand = new Command("scan")
     const snapshotRepo = new SnapshotRepository(db);
     const nodeRepo = new NodeRepository(db);
     const edgeRepo = new EdgeRepository(db);
+    const documentRepo = new DocumentRepository(db);
 
     const snapshot = snapshotRepo.create({
       projectRoot,
@@ -96,6 +109,7 @@ export const scanCommand = new Command("scan")
 
     nodeRepo.insertMany(graph.nodes, snapshot.id);
     edgeRepo.insertMany(graph.edges, snapshot.id);
+    documentRepo.insertMany(scanResult.documents, snapshot.id);
     db.close();
 
     storeSpinner.succeed("Saved to .lensy/store.db");
@@ -112,6 +126,8 @@ export const scanCommand = new Command("scan")
     console.log(`  ${chalk.dim("Lines:")}       ${totalLines.toLocaleString()}`);
     console.log(`  ${chalk.dim("Nodes:")}       ${graph.nodes.length}`);
     console.log(`  ${chalk.dim("Edges:")}       ${graph.edges.length}`);
+    console.log(`  ${chalk.dim("Documented:")}  ${documentedCount}`);
+    console.log(`  ${chalk.dim("Doc files:")}   ${scanResult.documents.length}`);
 
     if (Object.keys(nodeTypes).length > 0) {
       console.log(`  ${chalk.dim("Breakdown:")}`);

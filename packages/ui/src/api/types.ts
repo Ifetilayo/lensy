@@ -8,6 +8,25 @@ export type NodeType =
 
 export type EdgeType = "contains" | "imports" | "extends" | "calls";
 
+export interface DocParam {
+  name: string;
+  type?: string;
+  description?: string;
+  optional?: boolean;
+}
+
+export interface Documentation {
+  summary?: string;
+  params?: DocParam[];
+  returns?: string;
+  throws?: string[];
+  deprecated?: string;
+  examples?: string[];
+  see?: string[];
+  inlineComments?: string[];
+  raw?: string;
+}
+
 export interface Node {
   id: string;
   type: NodeType;
@@ -19,6 +38,8 @@ export interface Node {
   signature?: string;
   tags: string[];
   contentHash?: string;
+  documentation?: Documentation;
+  aiSummary?: string;
 }
 
 export interface Edge {
@@ -67,4 +88,17 @@ export interface StatsResponse {
   edgeCount: number;
   fileCount: number;
   nodesByType: Record<string, number>;
+}
+
+export interface DocumentResponse {
+  dirPath: string;
+  fileName: string;
+  title?: string;
+  headings: { level: number; text: string; line: number }[];
+  content: string;
+  snapshotId: string;
+}
+
+export interface SearchResponse {
+  results: Node[];
 }

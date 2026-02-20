@@ -10,6 +10,25 @@ export type NodeType =
 
 export type EdgeType = "contains" | "imports" | "extends" | "calls";
 
+export interface DocParam {
+  name: string;
+  type?: string;
+  description?: string;
+  optional?: boolean;
+}
+
+export interface Documentation {
+  summary?: string;
+  params?: DocParam[];
+  returns?: string;
+  throws?: string[];
+  deprecated?: string;
+  examples?: string[];
+  see?: string[];
+  inlineComments?: string[];
+  raw?: string;
+}
+
 export interface Node {
   id: string;
   type: NodeType;
@@ -25,6 +44,10 @@ export interface Node {
   tags: string[];
   /** SHA-256 hash of the source code for change detection */
   contentHash?: string;
+  /** Extracted JSDoc/inline comment documentation */
+  documentation?: Documentation;
+  /** AI-generated summary (from optional LLM enrichment pass) */
+  aiSummary?: string;
 }
 
 export interface Edge {

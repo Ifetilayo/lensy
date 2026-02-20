@@ -42,3 +42,31 @@ export async function discoverFiles(
 
   return files.sort();
 }
+
+const DOC_PATTERNS = [
+  "**/README.md",
+  "**/ARCHITECTURE.md",
+  "**/CONTRIBUTING.md",
+  "docs/**/*.md",
+];
+
+/**
+ * Discover documentation files (README, ARCHITECTURE, CONTRIBUTING, docs/).
+ * Uses the same ignore patterns as source file discovery.
+ */
+export async function discoverDocFiles(
+  rootPath: string,
+  ignore?: string[]
+): Promise<string[]> {
+  const ignorePatterns = [...DEFAULT_IGNORE, ...(ignore ?? [])];
+
+  const files = await fg(DOC_PATTERNS, {
+    cwd: path.resolve(rootPath),
+    absolute: true,
+    ignore: ignorePatterns,
+    dot: false,
+    onlyFiles: true,
+  });
+
+  return files.sort();
+}

@@ -128,3 +128,31 @@ body {
 .react-flow__selection {
   display: none;
 }
+
+/* ─── react-resizable-panels separator overrides ──────────────────── */
+/* v4 renders a single div with aria-orientation and flexBasis:auto.
+   Override flexBasis to give separators a visible, draggable size.
+   NOTE: aria-orientation is inverted vs parent Group orientation:
+     horizontal Group → vertical separator (col-resize)
+     vertical Group → horizontal separator (row-resize) */
+[data-separator][aria-orientation="vertical"] {
+  flex-basis: 3px !important;
+  cursor: col-resize;
+  background: var(--divider);
+  transition: background-color 0.15s;
+}
+[data-separator][aria-orientation="vertical"]:hover,
+[data-separator][aria-orientation="vertical"]:active {
+  background: var(--ink-faint);
+}
+
+[data-separator][aria-orientation="horizontal"] {
+  flex-basis: 3px !important;
+  cursor: row-resize;
+  background: var(--divider);
+  transition: background-color 0.15s;
+}
+[data-separator][aria-orientation="horizontal"]:hover,
+[data-separator][aria-orientation="horizontal"]:active {
+  background: var(--ink-faint);
+}

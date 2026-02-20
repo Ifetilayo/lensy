@@ -1,5 +1,7 @@
 import type { SyntaxNode } from "../parser.js";
 import type { RawFunction } from "@lensy/graph";
+import { parseJSDoc, parseInlineComments } from "../jsdoc-parser.js";
+import type { Documentation } from "@lensy/graph";
 
 /**
  * Extract function declarations and arrow function expressions from a tree-sitter AST.
@@ -78,6 +80,9 @@ function extractFunctionDeclaration(
     node.parent?.type === "export_statement" ||
     node.previousNamedSibling?.type === "export_statement";
 
+  // Extract JSDoc from preceding sibling comment
+  const documentation = extractDocumentation(node);
+
   return {
     name: nameNode.text,
     params: params?.text ?? "()",
@@ -88,6 +93,7 @@ function extractFunctionDeclaration(
     isExported,
     isGenerator,
     source: sourceCode.slice(node.startIndex, node.endIndex),
+    documentation,
   };
 }
 
@@ -101,10 +107,8 @@ function extractArrowOrFunctionExpression(
 
   const params = init.childForFieldName("parameters");
   const returnType = init.childForFieldName("return_type");
-  const isAsync = init.children.some((c) => c.type === "async") ||
-    declarator.parent?.text?.includes("async") === false; // check init directly
 
-  // Re-check async: for arrow functions, async is a child of the arrow_function node
+  // For arrow functions, async is a child of the arrow_function node
   const asyncCheck = init.children.some((c) => c.type === "async");
 
   // Check if the lexical_declaration is inside an export_statement
@@ -113,6 +117,9 @@ function extractArrowOrFunctionExpression(
 
   // Use the full lexical_declaration extent for line range
   const scopeNode = lexicalDecl ?? declarator;
+
+  // Extract JSDoc: for arrow functions, comment precedes the lexical_declaration
+  const documentation = extractDocumentation(scopeNode);
 
   return {
     name: nameNode.text,
@@ -124,7 +131,86 @@ function extractArrowOrFunctionExpression(
     isExported,
     isGenerator: false,
     source: sourceCode.slice(scopeNode.startIndex, scopeNode.endIndex),
+    documentation,
   };
+}
+
+/**
+ * Extract documentation from preceding sibling comments.
+ * Looks for JSDoc (/** ... *​/) and inline (//) comments above a declaration.
+ */
+function extractDocumentation(node: SyntaxNode): Documentation | undefined {
+  // Check for export_statement wrapper — if the declaration is inside
+  // an export statement, the comment precedes the export, not the declaration
+  const checkNode = node.parent?.type === "export_statement" ? node.parent : node;
+
+  const prev = checkNode.previousNamedSibling;
+  if (!prev) return undefined;
+
+  // JSDoc comment: /** ... */
+  if (prev.type === "comment" && prev.text.startsWith("/**")) {
+    const doc = parseJSDoc(prev.text);
+    // Also collect inline comments between JSDoc and any prior code
+    const inlineComments = collectInlineComments(prev);
+    if (inlineComments.length > 0) {
+      doc.inlineComments = inlineComments;
+    }
+    return hasContent(doc) ? doc : undefined;
+  }
+
+  // Inline comments: // ... (may be multiple consecutive lines)
+  if (prev.type === "comment" && prev.text.startsWith("//")) {
+    const inlineComments = collectInlineCommentsFrom(checkNode);
+    if (inlineComments.length > 0) {
+      const summary = inlineComments.join(" ");
+      return { summary, inlineComments };
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * Walk backward from a node collecting consecutive // comments.
+ */
+function collectInlineCommentsFrom(node: SyntaxNode): string[] {
+  const comments: string[] = [];
+  let current = node.previousNamedSibling;
+
+  while (current && current.type === "comment" && current.text.startsWith("//")) {
+    comments.unshift(current.text.replace(/^\/\/\s?/, "").trim());
+    current = current.previousNamedSibling;
+  }
+
+  return comments.filter(Boolean);
+}
+
+/**
+ * Collect inline // comments that appear before a JSDoc comment.
+ */
+function collectInlineComments(jsDocNode: SyntaxNode): string[] {
+  const comments: string[] = [];
+  let current = jsDocNode.previousNamedSibling;
+
+  while (current && current.type === "comment" && current.text.startsWith("//")) {
+    comments.unshift(current.text.replace(/^\/\/\s?/, "").trim());
+    current = current.previousNamedSibling;
+  }
+
+  return comments.filter(Boolean);
+}
+
+function hasContent(doc: Documentation): boolean {
+  return !!(
+    doc.summary ||
+    doc.params?.length ||
+    doc.returns ||
+    doc.throws?.length ||
+    doc.deprecated ||
+    doc.examples?.length ||
+    doc.see?.length ||
+    doc.inlineComments?.length
+  );
 }
 
 /** Walk tree-sitter nodes depth-first, calling visitor on each. */
