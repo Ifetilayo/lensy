@@ -1,6 +1,7 @@
 import { cn } from "../../lib/utils";
 import type { Node } from "../../api/types";
-import { FileCode } from "lucide-react";
+import { FileCode, Sparkles } from "lucide-react";
+import { DocSection } from "./DocSection";
 
 const typeConfig: Record<
   string,
@@ -114,6 +115,28 @@ export function NodeDetail({ node }: { node: Node }) {
               {tag}
             </span>
           ))}
+        </div>
+      )}
+
+      {/* Documentation */}
+      {node.documentation && (
+        <div className="pt-2 border-t border-divider">
+          <DocSection documentation={node.documentation} />
+        </div>
+      )}
+
+      {/* AI Explanation */}
+      {node.aiExplanation && (
+        <div className="pt-2 border-t border-divider">
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <Sparkles size={12} className="text-teal-400" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-teal-400/80">
+              AI Explanation
+            </span>
+          </div>
+          <p className="text-[13px] text-ink-muted leading-relaxed">
+            {node.aiExplanation}
+          </p>
         </div>
       )}
     </div>

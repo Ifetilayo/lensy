@@ -18,6 +18,7 @@ export interface MindMapNodeData {
   isExpandable: boolean;
   isSelected: boolean;
   graphNodeId?: string; // undefined for directory virtual nodes
+  subtitle?: string; // first line of documentation summary
   [key: string]: unknown;
 }
 
@@ -148,16 +149,16 @@ export function deriveVisibleElements(
         type: "bezier",
         animated: edge.type === "imports",
         style: {
-          stroke: edge.type === "extends" ? "#10b981" : "#9ca3af",
+          stroke: edge.type === "extends" ? "#059669" : "#6b7280",
           strokeWidth: 1.5,
           strokeDasharray: edge.type === "imports" ? "6 4" : undefined,
-          opacity: 0.6,
+          opacity: 0.75,
         },
         markerEnd: {
           type: "arrowclosed" as const,
           width: 12,
           height: 12,
-          color: edge.type === "extends" ? "#10b981" : "#9ca3af",
+          color: edge.type === "extends" ? "#059669" : "#6b7280",
         },
         data: { edgeType: edge.type },
       });
@@ -167,6 +168,12 @@ export function deriveVisibleElements(
   return { nodes: rfNodes, edges: rfEdges };
 
   // ── Helpers ──
+
+  function getSubtitle(node: Node): string | undefined {
+    const summary = node.documentation?.summary;
+    if (!summary) return undefined;
+    return summary.length > 40 ? summary.slice(0, 40) + "..." : summary;
+  }
 
   function walkItem(item: TreeItem, parentRFId: string | null, _depth: number) {
     if (item.kind === "directory") {
@@ -201,7 +208,7 @@ export function deriveVisibleElements(
         source: parentRFId,
         target: id,
         type: "bezier",
-        style: { stroke: "#9ca3af", strokeWidth: 1.5, opacity: 0.4 },
+        style: { stroke: "#6b7280", strokeWidth: 1.5, opacity: 0.7 },
       });
     }
 
@@ -239,7 +246,7 @@ export function deriveVisibleElements(
         source: parentRFId,
         target: id,
         type: "bezier",
-        style: { stroke: "#9ca3af", strokeWidth: 1.5, opacity: 0.4 },
+        style: { stroke: "#6b7280", strokeWidth: 1.5, opacity: 0.7 },
       });
     }
 
@@ -256,6 +263,7 @@ export function deriveVisibleElements(
     const methods = getMethodChildren(entity.id, allNodes);
     const isExpandable = methods.length > 0;
     const isExpanded = expandedIds.has(id);
+    const subtitle = getSubtitle(entity);
 
     rfNodes.push({
       id,
@@ -268,6 +276,7 @@ export function deriveVisibleElements(
         isExpandable,
         isSelected: selectedNodeId === id,
         graphNodeId: id,
+        subtitle,
       },
     });
     visibleNodeIds.add(id);
@@ -277,12 +286,13 @@ export function deriveVisibleElements(
       source: parentRFId,
       target: id,
       type: "bezier",
-      style: { stroke: "#9ca3af", strokeWidth: 1.5, opacity: 0.4 },
+      style: { stroke: "#6b7280", strokeWidth: 1.5, opacity: 0.7 },
     });
 
     // If class is expanded, show methods
     if (isExpanded && methods.length > 0) {
       for (const method of methods) {
+        const methodSubtitle = getSubtitle(method);
         rfNodes.push({
           id: method.id,
           type: "mindmap",
@@ -294,6 +304,7 @@ export function deriveVisibleElements(
             isExpandable: false,
             isSelected: selectedNodeId === method.id,
             graphNodeId: method.id,
+            subtitle: methodSubtitle,
           },
         });
         visibleNodeIds.add(method.id);
@@ -303,7 +314,7 @@ export function deriveVisibleElements(
           source: id,
           target: method.id,
           type: "bezier",
-          style: { stroke: "#9ca3af", strokeWidth: 1.5, opacity: 0.4 },
+          style: { stroke: "#6b7280", strokeWidth: 1.5, opacity: 0.7 },
         });
       }
     }

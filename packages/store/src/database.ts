@@ -1,7 +1,7 @@
 import path from "node:path";
 import fs from "node:fs";
 import Database from "better-sqlite3";
-import { SCHEMA_SQL } from "./schema.js";
+import { SCHEMA_SQL, SCHEMA_VERSION } from "./schema.js";
 
 const LENSY_DIR = ".lensy";
 const DB_NAME = "store.db";
@@ -9,6 +9,9 @@ const DB_NAME = "store.db";
 /**
  * Create or open the Lensy database for a project.
  * Creates .lensy/ directory if it doesn't exist, runs schema, enables WAL mode.
+ *
+ * If the existing database has a stale schema version, drops all tables and
+ * recreates — scan data is fully regenerable so nothing is lost.
  */
 export function createDatabase(projectRoot: string): Database.Database {
   const lensyDir = path.join(projectRoot, LENSY_DIR);
@@ -23,8 +26,27 @@ export function createDatabase(projectRoot: string): Database.Database {
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
 
-  // Run schema (CREATE IF NOT EXISTS is idempotent)
-  db.exec(SCHEMA_SQL);
+  // Check schema version — drop and recreate if stale
+  const currentVersion = db.pragma("user_version", { simple: true }) as number;
+  if (currentVersion < SCHEMA_VERSION) {
+    // Drop all existing tables (order matters for foreign keys)
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+      .all() as { name: string }[];
+
+    db.pragma("foreign_keys = OFF");
+    for (const { name } of tables) {
+      db.exec(`DROP TABLE IF EXISTS "${name}"`);
+    }
+    db.pragma("foreign_keys = ON");
+
+    // Recreate with new schema
+    db.exec(SCHEMA_SQL);
+    db.pragma(`user_version = ${SCHEMA_VERSION}`);
+  } else {
+    // Schema is up to date — run CREATE IF NOT EXISTS (idempotent)
+    db.exec(SCHEMA_SQL);
+  }
 
   return db;
 }

@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import { scanCommand } from "./commands/scan.js";
 import { viewCommand } from "./commands/view.js";
+import { configCommand } from "./commands/config.js";
 
 const program = new Command();
 
@@ -11,5 +12,6 @@ program
 
 program.addCommand(scanCommand);
 program.addCommand(viewCommand);
+program.addCommand(configCommand);
 
 program.parse();

@@ -5,7 +5,8 @@ import type { MindMapNodeData } from "./mindmap-utils";
 // ─── Node dimensions ────────────────────────────────────────────────
 
 const NODE_WIDTH = 180;
-const NODE_HEIGHT = 40;
+const NODE_HEIGHT_DEFAULT = 40;
+const NODE_HEIGHT_WITH_SUBTITLE = 56;
 
 // ─── Layout engine ──────────────────────────────────────────────────
 
@@ -17,6 +18,8 @@ const NODE_HEIGHT = 40;
  *
  * Only structural edges (parent→child) influence the layout.
  * Import/extends edges are rendered as overlays and don't affect positions.
+ *
+ * Nodes with subtitles get taller height (56px vs 40px).
  */
 export function layoutNodes(
   nodes: RFNode<MindMapNodeData>[],
@@ -35,11 +38,16 @@ export function layoutNodes(
     marginy: 40,
   });
 
-  // Add nodes with dimensions
+  // Add nodes with dimensions — variable height based on subtitle
+  const nodeHeights = new Map<string, number>();
   for (const node of nodes) {
+    const data = node.data as unknown as MindMapNodeData;
+    const height = data.subtitle ? NODE_HEIGHT_WITH_SUBTITLE : NODE_HEIGHT_DEFAULT;
+    nodeHeights.set(node.id, height);
+
     g.setNode(node.id, {
       width: NODE_WIDTH,
-      height: NODE_HEIGHT,
+      height,
     });
   }
 
@@ -57,11 +65,13 @@ export function layoutNodes(
     const dagreNode = g.node(node.id);
     if (!dagreNode) return node;
 
+    const height = nodeHeights.get(node.id) ?? NODE_HEIGHT_DEFAULT;
+
     return {
       ...node,
       position: {
         x: dagreNode.x - NODE_WIDTH / 2,
-        y: dagreNode.y - NODE_HEIGHT / 2,
+        y: dagreNode.y - height / 2,
       },
     };
   });

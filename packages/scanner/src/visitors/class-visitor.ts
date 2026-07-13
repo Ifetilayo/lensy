@@ -1,6 +1,6 @@
 import type { SyntaxNode } from "../parser.js";
-import type { RawClass } from "@lensy/graph";
-import type { RawMethod } from "@lensy/graph";
+import type { RawClass, RawMethod, Documentation } from "@lensy/graph";
+import { parseJSDoc } from "../jsdoc-parser.js";
 
 /**
  * Extract class declarations and their methods from a tree-sitter AST.
@@ -61,13 +61,16 @@ function extractClass(
   if (body) {
     for (const child of body.children) {
       if (child.type === "method_definition") {
-        const method = extractMethod(child);
+        const method = extractMethod(child, sourceCode);
         if (method) methods.push(method);
       }
     }
   }
 
   const isExported = node.parent?.type === "export_statement";
+
+  // Extract JSDoc from preceding sibling
+  const documentation = extractDocumentation(node);
 
   return {
     name: nameNode.text,
@@ -77,10 +80,11 @@ function extractClass(
     endLine: node.endPosition.row + 1,
     isExported,
     source: sourceCode.slice(node.startIndex, node.endIndex),
+    documentation,
   };
 }
 
-function extractMethod(node: SyntaxNode): RawMethod | null {
+function extractMethod(node: SyntaxNode, sourceCode: string): RawMethod | null {
   const nameNode = node.childForFieldName("name");
   if (!nameNode) return null;
 
@@ -98,6 +102,9 @@ function extractMethod(node: SyntaxNode): RawMethod | null {
     visibility = accessModifier.text as "public" | "private" | "protected";
   }
 
+  // Extract JSDoc from preceding sibling within class body
+  const documentation = extractDocumentation(node);
+
   return {
     name: nameNode.text,
     params: params?.text ?? "()",
@@ -107,7 +114,60 @@ function extractMethod(node: SyntaxNode): RawMethod | null {
     isAsync,
     isStatic,
     visibility,
+    source: sourceCode.slice(node.startIndex, node.endIndex),
+    documentation,
   };
+}
+
+/**
+ * Extract JSDoc documentation from preceding sibling comment.
+ */
+function extractDocumentation(node: SyntaxNode): Documentation | undefined {
+  // For exported declarations, check the export_statement's sibling
+  const checkNode = node.parent?.type === "export_statement" ? node.parent : node;
+
+  const prev = checkNode.previousNamedSibling;
+  if (!prev || prev.type !== "comment") return undefined;
+
+  // JSDoc comment: /** ... */
+  if (prev.text.startsWith("/**")) {
+    const doc = parseJSDoc(prev.text);
+    return hasContent(doc) ? doc : undefined;
+  }
+
+  // Inline comments: collect consecutive // comments
+  if (prev.text.startsWith("//")) {
+    const comments = collectInlineComments(checkNode);
+    if (comments.length > 0) {
+      return { summary: comments.join(" "), inlineComments: comments };
+    }
+  }
+
+  return undefined;
+}
+
+function collectInlineComments(node: SyntaxNode): string[] {
+  const comments: string[] = [];
+  let current = node.previousNamedSibling;
+
+  while (current && current.type === "comment" && current.text.startsWith("//")) {
+    comments.unshift(current.text.replace(/^\/\/\s?/, "").trim());
+    current = current.previousNamedSibling;
+  }
+
+  return comments.filter(Boolean);
+}
+
+function hasContent(doc: Documentation): boolean {
+  return !!(
+    doc.summary ||
+    doc.params?.length ||
+    doc.returns ||
+    doc.throws?.length ||
+    doc.deprecated ||
+    doc.examples?.length ||
+    doc.see?.length
+  );
 }
 
 function walkNode(node: SyntaxNode, visitor: (node: SyntaxNode) => void): void {

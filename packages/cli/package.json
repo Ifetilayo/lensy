@@ -17,6 +17,7 @@
     "@lensy/graph": "workspace:*",
     "@lensy/store": "workspace:*",
     "@lensy/server": "workspace:*",
+    "@lensy/ai": "workspace:*",
     "@lensy/ui": "workspace:*",
     "commander": "^13.1.0",
     "chalk": "^5.4.1",

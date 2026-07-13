@@ -6,6 +6,7 @@ import type {
   CodeGraph,
   ProjectMetadata,
   NodeType,
+  Documentation,
 } from "./types.js";
 import { generateNodeId, generateContentHash } from "./id.js";
 
@@ -31,6 +32,7 @@ export interface RawFunction {
   isExported: boolean;
   isGenerator: boolean;
   source: string;
+  documentation?: Documentation;
 }
 
 export interface RawClass {
@@ -41,6 +43,7 @@ export interface RawClass {
   endLine: number;
   isExported: boolean;
   source: string;
+  documentation?: Documentation;
 }
 
 export interface RawMethod {
@@ -52,6 +55,17 @@ export interface RawMethod {
   isAsync: boolean;
   isStatic: boolean;
   visibility: "public" | "private" | "protected";
+  source?: string;
+  documentation?: Documentation;
+}
+
+export interface RawDocument {
+  filePath: string;
+  relativePath: string;
+  title?: string;
+  headings: { level: number; text: string; line: number }[];
+  content: string;
+  lineCount: number;
 }
 
 export interface RawImport {
@@ -137,6 +151,7 @@ export function buildGraph(
         signature: `${fn.params}${fn.returnType ? ` → ${fn.returnType}` : ""}`,
         tags,
         contentHash: generateContentHash(fn.source),
+        documentation: fn.documentation,
       });
 
       edges.push({ source: fileId, target: nodeId, type: "contains" });
@@ -158,6 +173,7 @@ export function buildGraph(
         parentId: fileId,
         tags,
         contentHash: generateContentHash(cls.source),
+        documentation: cls.documentation,
       });
 
       edges.push({ source: fileId, target: classId, type: "contains" });
@@ -192,6 +208,7 @@ export function buildGraph(
           parentId: classId,
           signature: `${method.params}${method.returnType ? ` → ${method.returnType}` : ""}`,
           tags: methodTags,
+          documentation: method.documentation,
         });
 
         edges.push({ source: classId, target: methodId, type: "contains" });

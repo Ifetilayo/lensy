@@ -35,6 +35,9 @@ export async function statsRoutes(
       nodesByType[node.type] = (nodesByType[node.type] ?? 0) + 1;
     }
 
+    // Count AI explanations
+    const aiExplanationCount = nodeRepo.countAiExplanations(snapshot.id);
+
     return {
       snapshot: {
         id: snapshot.id,
@@ -45,6 +48,7 @@ export async function statsRoutes(
       edgeCount: allEdges.length,
       fileCount: snapshot.fileCount,
       nodesByType,
+      aiExplanationCount,
     };
   });
 }

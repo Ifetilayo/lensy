@@ -5,6 +5,9 @@ import fastifyCors from "@fastify/cors";
 import { graphRoutes } from "./routes/graph.js";
 import { statsRoutes } from "./routes/stats.js";
 import { sourceRoutes } from "./routes/source.js";
+import { docsRoutes } from "./routes/docs.js";
+import { searchRoutes } from "./routes/search.js";
+import { aiRoutes } from "./routes/ai.js";
 
 export interface ServerOptions {
   port: number;
@@ -27,6 +30,13 @@ export async function startServer(options: ServerOptions) {
     prefix: "/api",
     projectRoot: options.projectRoot,
   });
+  await app.register(docsRoutes, { prefix: "/api", dbPath: options.dbPath });
+  await app.register(searchRoutes, { prefix: "/api", dbPath: options.dbPath });
+  await app.register(aiRoutes, {
+    prefix: "/api",
+    dbPath: options.dbPath,
+    projectRoot: options.projectRoot,
+  });
 
   // Serve built UI as static files
   await app.register(fastifyStatic, {
@@ -35,8 +45,11 @@ export async function startServer(options: ServerOptions) {
     wildcard: false,
   });
 
-  // SPA fallback — serve index.html for non-API, non-file routes
+  // SPA fallback — serve index.html for non-API routes; return JSON 404 for API
   app.setNotFoundHandler((_request, reply) => {
+    if (_request.url.startsWith("/api")) {
+      return reply.code(404).send({ error: "Endpoint not found." });
+    }
     return reply.sendFile("index.html", options.uiDistPath);
   });
 
