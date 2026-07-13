@@ -125,17 +125,17 @@ export function NodeDetail({ node }: { node: Node }) {
         </div>
       )}
 
-      {/* AI Summary */}
-      {node.aiSummary && (
+      {/* AI Explanation */}
+      {node.aiExplanation && (
         <div className="pt-2 border-t border-divider">
           <div className="flex items-center gap-1.5 mb-1.5">
-            <Sparkles size={12} className="text-purple-500" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-purple-500">
-              AI Summary
+            <Sparkles size={12} className="text-teal-400" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-teal-400/80">
+              AI Explanation
             </span>
           </div>
           <p className="text-[13px] text-ink-muted leading-relaxed">
-            {node.aiSummary}
+            {node.aiExplanation}
           </p>
         </div>
       )}

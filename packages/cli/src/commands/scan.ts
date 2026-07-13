@@ -13,8 +13,17 @@ import {
   EdgeRepository,
   SnapshotRepository,
   DocumentRepository,
+  LlmCacheRepository,
 } from "@lensy/store";
 import { startServer } from "@lensy/server";
+import {
+  loadConfig,
+  resolveProvider,
+  enrichDirectories,
+  estimateDirectoryCost,
+  formatCostSummary,
+} from "@lensy/ai";
+import type { ProviderName } from "@lensy/ai";
 
 export const scanCommand = new Command("scan")
   .description("Scan a project directory and build the code graph")
@@ -22,6 +31,8 @@ export const scanCommand = new Command("scan")
   .option("-i, --include <patterns...>", "Glob patterns to include")
   .option("-e, --ignore <patterns...>", "Glob patterns to ignore")
   .option("--no-view", "Don't start the viewer after scanning")
+  .option("--no-ai", "Skip AI enrichment step")
+  .option("-y, --yes", "Skip confirmation prompts (for CI/scripting)")
   .option("-p, --port <number>", "Port for the viewer", "3847")
   .action(async (targetPath: string, options) => {
     const projectRoot = path.resolve(targetPath);
@@ -110,9 +121,70 @@ export const scanCommand = new Command("scan")
     nodeRepo.insertMany(graph.nodes, snapshot.id);
     edgeRepo.insertMany(graph.edges, snapshot.id);
     documentRepo.insertMany(scanResult.documents, snapshot.id);
-    db.close();
 
     storeSpinner.succeed("Saved to .lensy/store.db");
+
+    // 4. AI enrichment (directory-level, default behavior)
+    if (options.ai !== false) {
+      const config = loadConfig(projectRoot);
+      const provider = await resolveProvider(config);
+
+      if (!provider || !(await provider.isAvailable())) {
+        console.log(
+          chalk.dim(
+            "\n  No LLM provider configured. Set OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, or run Ollama."
+          )
+        );
+        console.log(
+          chalk.dim("  Continuing without AI... (use --no-ai to silence this)")
+        );
+      } else {
+        const cacheRepo = new LlmCacheRepository(db);
+
+        // Count directories for cost estimate
+        const dirSet = new Set<string>();
+        for (const node of graph.nodes) {
+          if (node.type !== "file") {
+            const relPath = path.relative(projectRoot, node.filePath);
+            dirSet.add(path.dirname(relPath));
+          }
+        }
+
+        const estimate = estimateDirectoryCost(
+          dirSet.size,
+          provider.name as ProviderName,
+          config.llm
+        );
+
+        console.log(
+          chalk.dim(`\n  AI enrichment: ${formatCostSummary(estimate)}`)
+        );
+
+        const aiSpinner = ora("Generating directory explanations...").start();
+
+        const result = await enrichDirectories({
+          nodes: graph.nodes,
+          snapshotId: snapshot.id,
+          projectRoot,
+          provider,
+          cacheRepo,
+          nodeRepo,
+          onProgress: (current, total, dirPath) => {
+            aiSpinner.text = `Generating directory explanations... (${current}/${total}) ${dirPath}`;
+          },
+        });
+
+        const parts = [`${result.processed} generated`];
+        if (result.cached > 0) parts.push(`${result.cached} cached`);
+        if (result.errors > 0) parts.push(`${result.errors} errors`);
+
+        aiSpinner.succeed(
+          `Directory explanations: ${parts.join(", ")} (${result.duration}ms)`
+        );
+      }
+    }
+
+    db.close();
 
     // Summary
     const nodeTypes: Record<string, number> = {};
@@ -138,7 +210,7 @@ export const scanCommand = new Command("scan")
       }
     }
 
-    // 4. Auto-start viewer
+    // 5. Auto-start viewer
     if (options.view !== false) {
       const require = createRequire(import.meta.url);
       let uiDistPath: string;

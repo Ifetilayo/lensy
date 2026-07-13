@@ -39,7 +39,7 @@ export interface Node {
   tags: string[];
   contentHash?: string;
   documentation?: Documentation;
-  aiSummary?: string;
+  aiExplanation?: string;
 }
 
 export interface Edge {
@@ -88,6 +88,7 @@ export interface StatsResponse {
   edgeCount: number;
   fileCount: number;
   nodesByType: Record<string, number>;
+  aiExplanationCount?: number;
 }
 
 export interface DocumentResponse {

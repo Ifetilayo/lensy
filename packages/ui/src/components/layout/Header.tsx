@@ -1,6 +1,6 @@
 import type { StatsResponse } from "../../api/types";
 import type { Theme } from "../../hooks/useTheme";
-import { Sun, Moon, Activity } from "lucide-react";
+import { Sun, Moon, Activity, Sparkles } from "lucide-react";
 import { SearchBar } from "../search/SearchBar";
 
 interface HeaderProps {
@@ -39,6 +39,20 @@ export function Header({ stats, theme, onToggleTheme, onSearchSelect }: HeaderPr
               </strong>{" "}
               nodes
             </span>
+            {stats.aiExplanationCount != null && stats.aiExplanationCount > 0 && (
+              <>
+                <span className="text-divider">|</span>
+                <span className="flex items-center gap-1">
+                  <Sparkles size={10} className="text-teal-400/70" />
+                  <strong className="text-teal-400/80 font-semibold">
+                    {stats.aiExplanationCount}
+                  </strong>
+                  <span className="text-ink-faint">
+                    /{stats.nodeCount}
+                  </span>
+                </span>
+              </>
+            )}
           </div>
         )}
       </div>

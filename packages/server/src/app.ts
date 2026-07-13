@@ -7,6 +7,7 @@ import { statsRoutes } from "./routes/stats.js";
 import { sourceRoutes } from "./routes/source.js";
 import { docsRoutes } from "./routes/docs.js";
 import { searchRoutes } from "./routes/search.js";
+import { aiRoutes } from "./routes/ai.js";
 
 export interface ServerOptions {
   port: number;
@@ -31,6 +32,11 @@ export async function startServer(options: ServerOptions) {
   });
   await app.register(docsRoutes, { prefix: "/api", dbPath: options.dbPath });
   await app.register(searchRoutes, { prefix: "/api", dbPath: options.dbPath });
+  await app.register(aiRoutes, {
+    prefix: "/api",
+    dbPath: options.dbPath,
+    projectRoot: options.projectRoot,
+  });
 
   // Serve built UI as static files
   await app.register(fastifyStatic, {

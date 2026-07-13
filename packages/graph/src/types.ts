@@ -46,8 +46,8 @@ export interface Node {
   contentHash?: string;
   /** Extracted JSDoc/inline comment documentation */
   documentation?: Documentation;
-  /** AI-generated summary (from optional LLM enrichment pass) */
-  aiSummary?: string;
+  /** AI-generated explanation (from optional LLM enrichment pass) */
+  aiExplanation?: string;
 }
 
 export interface Edge {

@@ -62,3 +62,23 @@ export async function searchNodes(
   if (!res.ok) throw new Error(`Failed to search: ${res.statusText}`);
   return res.json();
 }
+
+export interface AiExplanationResponse {
+  explanation: string;
+  cached: boolean;
+}
+
+export async function generateExplanation(
+  nodeId: string
+): Promise<AiExplanationResponse> {
+  const res = await fetch(`${BASE}/ai/explain`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nodeId }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(data.error ?? `Failed to generate explanation: ${res.statusText}`);
+  }
+  return res.json();
+}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Node, DocumentResponse } from "../../api/types";
-import { ChevronRight, FileText, BookOpen } from "lucide-react";
+import { ChevronRight, FileText, BookOpen, Sparkles } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { NODE_COLORS } from "../graph/tree-utils";
 
@@ -9,6 +9,7 @@ interface DocsTreeProps {
   documents: DocumentResponse[];
   onSelectNode: (nodeId: string) => void;
   onSelectDoc: (doc: DocumentResponse) => void;
+  onSelectDir?: (dirPath: string, explanation: string) => void;
   selectedId?: string | null;
 }
 
@@ -18,6 +19,8 @@ interface DocTreeDir {
   nodes: Node[];
   docs: DocumentResponse[];
   children: DocTreeDir[];
+  /** AI-generated directory explanation (from file nodes in this dir) */
+  aiExplanation?: string;
 }
 
 export function DocsTree({
@@ -25,13 +28,31 @@ export function DocsTree({
   documents,
   onSelectNode,
   onSelectDoc,
+  onSelectDir,
   selectedId,
 }: DocsTreeProps) {
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set([""]));
 
-  // Build a tree of only documented entities + doc files
+  // Build a tree of documented/AI-explained entities + doc files
   const tree = useMemo(() => {
-    const documentedNodes = nodes.filter((n) => n.documentation && n.type !== "file");
+    // Include entities that have documentation OR AI explanations (exclude file nodes from entity list)
+    const documentedNodes = nodes.filter(
+      (n) => (n.documentation || n.aiExplanation) && n.type !== "file"
+    );
+
+    // Collect directory-level AI explanations from file nodes
+    const dirExplanations = new Map<string, string>();
+    for (const node of nodes) {
+      if (node.type === "file" && node.aiExplanation) {
+        const parts = node.filePath.split("/");
+        parts.pop(); // remove filename
+        const dirPath = parts.join("/");
+        // Use the first file's explanation for this directory (all files share the same one)
+        if (!dirExplanations.has(dirPath)) {
+          dirExplanations.set(dirPath, node.aiExplanation);
+        }
+      }
+    }
 
     // Group by directory
     const dirMap = new Map<string, DocTreeDir>();
@@ -46,6 +67,7 @@ export function DocsTree({
         nodes: [],
         docs: [],
         children: [],
+        aiExplanation: dirExplanations.get(dirPath),
       };
       dirMap.set(dirPath, dir);
 
@@ -76,6 +98,11 @@ export function DocsTree({
       dir.docs.push(doc);
     }
 
+    // Ensure directories with only AI explanations (no docs or entities) still appear
+    for (const [dirPath] of dirExplanations) {
+      getOrCreateDir(dirPath);
+    }
+
     // Get top-level dirs (those whose parent isn't in the map)
     const rootDirs: DocTreeDir[] = [];
     for (const dir of dirMap.values()) {
@@ -101,7 +128,7 @@ export function DocsTree({
   }, [nodes, documents]);
 
   const totalDocs = useMemo(() => {
-    return nodes.filter((n) => n.documentation && n.type !== "file").length;
+    return nodes.filter((n) => (n.documentation || n.aiExplanation) && n.type !== "file").length;
   }, [nodes]);
 
   const toggleDir = (path: string) => {
@@ -148,6 +175,7 @@ export function DocsTree({
               onToggle={toggleDir}
               onSelectNode={onSelectNode}
               onSelectDoc={onSelectDoc}
+              onSelectDir={onSelectDir}
               selectedId={selectedId}
               depth={0}
             />
@@ -164,6 +192,7 @@ function DirItem({
   onToggle,
   onSelectNode,
   onSelectDoc,
+  onSelectDir,
   selectedId,
   depth,
 }: {
@@ -172,22 +201,33 @@ function DirItem({
   onToggle: (path: string) => void;
   onSelectNode: (id: string) => void;
   onSelectDoc: (doc: DocumentResponse) => void;
+  onSelectDir?: (dirPath: string, explanation: string) => void;
   selectedId?: string | null;
   depth: number;
 }) {
   const isExpanded = expandedDirs.has(dir.path);
   const itemCount = dir.nodes.length + dir.docs.length;
-  const hasContent = itemCount > 0 || dir.children.length > 0;
+  const hasContent = itemCount > 0 || dir.children.length > 0 || !!dir.aiExplanation;
+  const isDirSelected = selectedId === `dir:${dir.path}`;
 
   if (!hasContent) return null;
+
+  const handleDirClick = () => {
+    onToggle(dir.path);
+    // Show directory AI explanation in the content panel
+    if (dir.aiExplanation && onSelectDir) {
+      onSelectDir(dir.path, dir.aiExplanation);
+    }
+  };
 
   return (
     <div>
       <button
-        onClick={() => onToggle(dir.path)}
+        onClick={handleDirClick}
         className={cn(
           "w-full flex items-center gap-1.5 px-2 py-1 text-left hover:bg-raised/60 transition-colors",
-          "text-[11px]"
+          "text-[11px]",
+          isDirSelected && "bg-raised/80"
         )}
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
       >
@@ -198,9 +238,12 @@ function DirItem({
             isExpanded && "rotate-90"
           )}
         />
-        <span className="truncate font-medium text-ink-muted">
+        <span className={cn("truncate font-medium", isDirSelected ? "text-ink" : "text-ink-muted")}>
           {dir.name}/
         </span>
+        {dir.aiExplanation && (
+          <Sparkles size={9} className="shrink-0 text-teal-400/60" />
+        )}
         <span className="text-[10px] text-ink-faint ml-auto shrink-0">
           {itemCount}
         </span>
@@ -267,6 +310,7 @@ function DirItem({
               onToggle={onToggle}
               onSelectNode={onSelectNode}
               onSelectDoc={onSelectDoc}
+              onSelectDir={onSelectDir}
               selectedId={selectedId}
               depth={depth + 1}
             />

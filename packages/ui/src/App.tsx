@@ -36,9 +36,10 @@ export function App() {
   const inspectorRef = useRef<PanelImperativeHandle | null>(null);
 
   // Doc content state — what's shown in the center-top panel
-  const [docMode, setDocMode] = useState<"doc" | "node">("doc");
+  const [docMode, setDocMode] = useState<"doc" | "node" | "dir">("doc");
   const [activeDoc, setActiveDoc] = useState<DocumentResponse | null>(null);
   const [docViewNode, setDocViewNode] = useState<Node | null>(null);
+  const [activeDir, setActiveDir] = useState<{ path: string; explanation: string } | null>(null);
   const [docTreeSelectedId, setDocTreeSelectedId] = useState<string | null>(null);
 
   // Fetch all docs for the docs tree
@@ -95,9 +96,9 @@ export function App() {
   const handleSelect = useCallback(
     (nodeId: string) => {
       setSelectedNodeId(nodeId);
-      // If the selected node has docs, also show them in doc content + highlight in tree
+      // If the selected node has docs or AI explanation, also show in doc content + highlight in tree
       const node = graphData?.nodes.find((n) => n.id === nodeId);
-      if (node?.documentation) {
+      if (node && (node.documentation || node.aiExplanation)) {
         setDocViewNode(node);
         setDocMode("node");
         setDocTreeSelectedId(nodeId);
@@ -115,12 +116,12 @@ export function App() {
     inspectorRef.current?.collapse();
   }, []);
 
-  // Docs tree: click a documented entity — show docs + expand mind map path
+  // Docs tree: click a documented/AI-explained entity — show docs + expand mind map path
   const handleDocsTreeSelectNode = useCallback(
     (nodeId: string) => {
       setDocTreeSelectedId(nodeId);
       const node = graphData?.nodes.find((n) => n.id === nodeId);
-      if (node?.documentation) {
+      if (node && (node.documentation || node.aiExplanation)) {
         setDocViewNode(node);
         setDocMode("node");
       }
@@ -139,6 +140,16 @@ export function App() {
       }
     },
     [graphData, expandedIds]
+  );
+
+  // Docs tree: click a directory with AI explanation
+  const handleDocsTreeSelectDir = useCallback(
+    (dirPath: string, explanation: string) => {
+      setDocTreeSelectedId(`dir:${dirPath}`);
+      setActiveDir({ path: dirPath, explanation });
+      setDocMode("dir");
+    },
+    []
   );
 
   // Docs tree: click a document file (README, etc.)
@@ -167,8 +178,8 @@ export function App() {
           newExpanded.add(node.parentId);
         }
         setExpandedIds(newExpanded);
-        // Update doc content if node has documentation
-        if (node.documentation) {
+        // Update doc content if node has documentation or AI explanation
+        if (node.documentation || node.aiExplanation) {
           setDocViewNode(node);
           setDocMode("node");
           setDocTreeSelectedId(nodeId);
@@ -232,6 +243,7 @@ export function App() {
                 documents={allDocs}
                 onSelectNode={handleDocsTreeSelectNode}
                 onSelectDoc={handleDocsTreeSelectDoc}
+                onSelectDir={handleDocsTreeSelectDir}
                 selectedId={docTreeSelectedId}
               />
             </Panel>
@@ -248,6 +260,7 @@ export function App() {
                       activeDoc={activeDoc}
                       activeNode={docViewNode}
                       mode={docMode}
+                      activeDir={activeDir}
                     />
                   </div>
                 </Panel>

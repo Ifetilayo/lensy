@@ -1,6 +1,6 @@
 /** SQL schema for the Lensy store. */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS snapshots (
@@ -26,7 +26,7 @@ export const SCHEMA_SQL = `
     tags TEXT NOT NULL DEFAULT '[]',
     content_hash TEXT,
     documentation TEXT,
-    ai_summary TEXT,
+    ai_explanation TEXT,
     PRIMARY KEY (id, snapshot_id),
     FOREIGN KEY (snapshot_id) REFERENCES snapshots(id) ON DELETE CASCADE
   );
@@ -57,15 +57,18 @@ export const SCHEMA_SQL = `
     prompt_type TEXT NOT NULL,
     provider TEXT NOT NULL,
     model TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    prompt_hash TEXT,
     response TEXT NOT NULL,
     created_at TEXT NOT NULL,
-    PRIMARY KEY (content_hash, prompt_type)
+    PRIMARY KEY (content_hash, prompt_type, provider, model, prompt_version)
   );
 
   CREATE INDEX IF NOT EXISTS idx_nodes_snapshot ON nodes(snapshot_id);
   CREATE INDEX IF NOT EXISTS idx_nodes_type ON nodes(snapshot_id, type);
   CREATE INDEX IF NOT EXISTS idx_nodes_file ON nodes(snapshot_id, file_path);
   CREATE INDEX IF NOT EXISTS idx_nodes_name ON nodes(snapshot_id, name);
+  CREATE INDEX IF NOT EXISTS idx_nodes_ai ON nodes(snapshot_id, ai_explanation);
   CREATE INDEX IF NOT EXISTS idx_edges_snapshot ON edges(snapshot_id);
   CREATE INDEX IF NOT EXISTS idx_edges_source ON edges(snapshot_id, source);
   CREATE INDEX IF NOT EXISTS idx_edges_target ON edges(snapshot_id, target);
