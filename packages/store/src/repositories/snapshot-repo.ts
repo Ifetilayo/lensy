@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
-import type { Snapshot } from "@lensy/graph";
+import type { Snapshot } from "@terrain/graph";
 
 export class SnapshotRepository {
   private insertStmt: Database.Statement;

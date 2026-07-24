@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { RawFileData, RawDocument } from "@lensy/graph";
+import type { RawFileData, RawDocument } from "@terrain/graph";
 import { discoverFiles, discoverDocFiles } from "./file-discovery.js";
 import { parseFile } from "./parser.js";
 import { visitFunctions } from "./visitors/function-visitor.js";

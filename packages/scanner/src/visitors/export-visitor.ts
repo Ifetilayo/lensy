@@ -1,5 +1,5 @@
 import type { SyntaxNode } from "../parser.js";
-import type { RawExport } from "@lensy/graph";
+import type { RawExport } from "@terrain/graph";
 
 /**
  * Extract export declarations from a tree-sitter AST.

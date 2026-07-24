@@ -1,5 +1,5 @@
 import type Database from "better-sqlite3";
-import type { Node } from "@lensy/graph";
+import type { Node } from "@terrain/graph";
 
 export class NodeRepository {
   private insertStmt: Database.Statement;

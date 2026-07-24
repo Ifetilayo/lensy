@@ -1,4 +1,4 @@
-import type { Node } from "@lensy/graph";
+import type { Node } from "@terrain/graph";
 import { createHash } from "node:crypto";
 
 /** Current prompt version — bump when prompt content changes to invalidate cache */

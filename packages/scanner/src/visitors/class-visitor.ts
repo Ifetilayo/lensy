@@ -1,5 +1,5 @@
 import type { SyntaxNode } from "../parser.js";
-import type { RawClass, RawMethod, Documentation } from "@lensy/graph";
+import type { RawClass, RawMethod, Documentation } from "@terrain/graph";
 import { parseJSDoc } from "../jsdoc-parser.js";
 
 /**

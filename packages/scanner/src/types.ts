@@ -5,7 +5,7 @@ import type {
   RawImport,
   RawExport,
   RawDocument,
-} from "@lensy/graph";
+} from "@terrain/graph";
 
 export type { RawFileData, RawFunction, RawClass, RawImport, RawExport, RawDocument };
 

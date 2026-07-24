@@ -4,7 +4,7 @@ import {
   NodeRepository,
   EdgeRepository,
   SnapshotRepository,
-} from "@lensy/store";
+} from "@terrain/store";
 
 interface StatsPluginOptions {
   dbPath: string;

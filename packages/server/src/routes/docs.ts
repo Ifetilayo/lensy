@@ -3,7 +3,7 @@ import {
   openDatabase,
   DocumentRepository,
   SnapshotRepository,
-} from "@lensy/store";
+} from "@terrain/store";
 
 interface DocsPluginOptions {
   dbPath: string;

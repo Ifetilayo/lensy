@@ -3,23 +3,23 @@ import fs from "node:fs";
 import Database from "better-sqlite3";
 import { SCHEMA_SQL, SCHEMA_VERSION } from "./schema.js";
 
-const LENSY_DIR = ".lensy";
+const TERRAIN_DIR = ".terrain";
 const DB_NAME = "store.db";
 
 /**
- * Create or open the Lensy database for a project.
- * Creates .lensy/ directory if it doesn't exist, runs schema, enables WAL mode.
+ * Create or open the Terrain database for a project.
+ * Creates .terrain/ directory if it doesn't exist, runs schema, enables WAL mode.
  *
  * If the existing database has a stale schema version, drops all tables and
  * recreates — scan data is fully regenerable so nothing is lost.
  */
 export function createDatabase(projectRoot: string): Database.Database {
-  const lensyDir = path.join(projectRoot, LENSY_DIR);
-  if (!fs.existsSync(lensyDir)) {
-    fs.mkdirSync(lensyDir, { recursive: true });
+  const terrainDir = path.join(projectRoot, TERRAIN_DIR);
+  if (!fs.existsSync(terrainDir)) {
+    fs.mkdirSync(terrainDir, { recursive: true });
   }
 
-  const dbPath = path.join(lensyDir, DB_NAME);
+  const dbPath = path.join(terrainDir, DB_NAME);
   const db = new Database(dbPath);
 
   // WAL mode for better concurrent read performance
@@ -52,7 +52,7 @@ export function createDatabase(projectRoot: string): Database.Database {
 }
 
 /**
- * Open an existing Lensy database (read-only, for the server).
+ * Open an existing Terrain database (read-only, for the server).
  * Throws if the database doesn't exist.
  */
 export function openDatabase(dbPath: string): Database.Database {
@@ -68,5 +68,5 @@ export function openDatabase(dbPath: string): Database.Database {
 
 /** Get the default database path for a project root. */
 export function getDbPath(projectRoot: string): string {
-  return path.join(projectRoot, LENSY_DIR, DB_NAME);
+  return path.join(projectRoot, TERRAIN_DIR, DB_NAME);
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@lensy/ai",
+  "name": "@terrain/ai",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,8 +18,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@lensy/graph": "workspace:*",
-    "@lensy/store": "workspace:*"
+    "@terrain/graph": "workspace:*",
+    "@terrain/store": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^25.2.3",

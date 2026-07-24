@@ -225,7 +225,7 @@ export function App() {
               <p className="text-[12px] text-ink-faint">
                 Make sure you've run{" "}
                 <code className="font-mono bg-raised px-1.5 py-0.5 rounded text-ink-muted">
-                  lensy scan
+                  terrain scan
                 </code>{" "}
                 and the server is running.
               </p>

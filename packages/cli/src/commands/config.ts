@@ -9,7 +9,7 @@ import {
   detectProvider,
   getDefaultModel,
   OllamaProvider,
-} from "@lensy/ai";
+} from "@terrain/ai";
 
 export const configCommand = new Command("config")
   .description("Manage LLM configuration for AI explanations");
@@ -21,7 +21,7 @@ configCommand
     const projectRoot = process.cwd();
     const config = loadConfig(projectRoot);
 
-    console.log(chalk.bold("\n  Lensy LLM Configuration\n"));
+    console.log(chalk.bold("\n  Terrain LLM Configuration\n"));
     console.log(chalk.dim(`  Config file: ${getUserConfigPath()}`));
     console.log(chalk.dim("  ─────────────────────────────────"));
     console.log(formatConfig(config));
@@ -44,7 +44,7 @@ configCommand
 
 configCommand
   .command("set <key> <value>")
-  .description("Set a config value in ~/.lensy/config.json (e.g. llm.provider openai)")
+  .description("Set a config value in ~/.terrain/config.json (e.g. llm.provider openai)")
   .action((key: string, value: string) => {
     setConfigValue(key, value);
     console.log(chalk.green(`\n  Set ${chalk.bold(key)} = ${chalk.bold(value)}`));
@@ -78,8 +78,8 @@ configCommand
     // OpenAI
     const hasOpenAI = !!(
       process.env.OPENAI_API_KEY ||
-      process.env.LENSY_OPENAI_API_KEY ||
-      process.env.LENSY_API_KEY ||
+      process.env.TERRAIN_OPENAI_API_KEY ||
+      process.env.TERRAIN_API_KEY ||
       config.llm?.apiKey
     );
     console.log(
@@ -91,7 +91,7 @@ configCommand
     // Anthropic
     const hasAnthropic = !!(
       process.env.ANTHROPIC_API_KEY ||
-      process.env.LENSY_ANTHROPIC_API_KEY
+      process.env.TERRAIN_ANTHROPIC_API_KEY
     );
     console.log(
       `  ${hasAnthropic ? chalk.green("●") : chalk.dim("○")} ${chalk.bold("anthropic")} — ${
@@ -102,7 +102,7 @@ configCommand
     // Google
     const hasGoogle = !!(
       process.env.GOOGLE_API_KEY ||
-      process.env.LENSY_GOOGLE_API_KEY
+      process.env.TERRAIN_GOOGLE_API_KEY
     );
     console.log(
       `  ${hasGoogle ? chalk.green("●") : chalk.dim("○")} ${chalk.bold("google")} — ${

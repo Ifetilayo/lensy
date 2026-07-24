@@ -1,6 +1,6 @@
 import path from "node:path";
 import type Database from "better-sqlite3";
-import type { RawDocument } from "@lensy/graph";
+import type { RawDocument } from "@terrain/graph";
 
 export interface StoredDocument {
   dirPath: string;

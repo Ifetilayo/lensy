@@ -17,7 +17,7 @@ export {
   setConfigValue,
   formatConfig,
 } from "./config.js";
-export type { LensyConfig, LlmConfig, ProviderName } from "./config.js";
+export type { TerrainConfig, LlmConfig, ProviderName } from "./config.js";
 
 // Prompts
 export {

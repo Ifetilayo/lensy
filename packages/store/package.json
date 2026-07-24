@@ -1,5 +1,5 @@
 {
-  "name": "@lensy/store",
+  "name": "@terrain/store",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@lensy/graph": "workspace:*",
+    "@terrain/graph": "workspace:*",
     "better-sqlite3": "^11.8.1"
   },
   "devDependencies": {
