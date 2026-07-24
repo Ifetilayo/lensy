@@ -1,5 +1,5 @@
 {
-  "name": "@lensy/server",
+  "name": "@terrain/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,9 +18,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@lensy/graph": "workspace:*",
-    "@lensy/store": "workspace:*",
-    "@lensy/ai": "workspace:*",
+    "@terrain/graph": "workspace:*",
+    "@terrain/store": "workspace:*",
+    "@terrain/ai": "workspace:*",
     "fastify": "^5.2.1",
     "@fastify/static": "^8.1.0",
     "@fastify/cors": "^11.0.0"

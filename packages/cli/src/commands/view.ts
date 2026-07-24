@@ -2,8 +2,8 @@ import path from "node:path";
 import { Command } from "commander";
 import chalk from "chalk";
 import open from "open";
-import { getDbPath } from "@lensy/store";
-import { startServer } from "@lensy/server";
+import { getDbPath } from "@terrain/store";
+import { startServer } from "@terrain/server";
 import { createRequire } from "node:module";
 
 const DEFAULT_PORT = 3847;
@@ -21,22 +21,22 @@ export const viewCommand = new Command("view")
     if (!fs.existsSync(dbPath)) {
       console.log(
         chalk.red(
-          `\n  No scan data found. Run ${chalk.cyan("lensy scan")} first.\n`
+          `\n  No scan data found. Run ${chalk.cyan("terrain scan")} first.\n`
         )
       );
       process.exit(1);
     }
 
-    // Resolve the UI dist directory from @lensy/ui package
+    // Resolve the UI dist directory from @terrain/ui package
     const require = createRequire(import.meta.url);
     let uiDistPath: string;
     try {
-      const uiPkgPath = require.resolve("@lensy/ui/package.json");
+      const uiPkgPath = require.resolve("@terrain/ui/package.json");
       uiDistPath = path.join(path.dirname(uiPkgPath), "dist");
     } catch {
       console.log(
         chalk.red(
-          "\n  Could not find @lensy/ui package. Run `pnpm -r build` first.\n"
+          "\n  Could not find @terrain/ui package. Run `pnpm -r build` first.\n"
         )
       );
       process.exit(1);
@@ -45,7 +45,7 @@ export const viewCommand = new Command("view")
     if (!fs.existsSync(uiDistPath)) {
       console.log(
         chalk.red(
-          "\n  UI not built. Run `pnpm --filter @lensy/ui build` first.\n"
+          "\n  UI not built. Run `pnpm --filter @terrain/ui build` first.\n"
         )
       );
       process.exit(1);
@@ -61,7 +61,7 @@ export const viewCommand = new Command("view")
     });
 
     console.log(
-      chalk.bold(`\n  Lensy is running at ${chalk.cyan(address)}\n`)
+      chalk.bold(`\n  Terrain is running at ${chalk.cyan(address)}\n`)
     );
 
     if (options.open !== false) {

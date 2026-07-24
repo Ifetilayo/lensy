@@ -1,4 +1,4 @@
-import type { Documentation, DocParam } from "@lensy/graph";
+import type { Documentation, DocParam } from "@terrain/graph";
 
 /**
  * Parse a JSDoc comment block into structured Documentation.

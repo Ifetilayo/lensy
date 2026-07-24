@@ -17,7 +17,7 @@ export function Header({ stats, theme, onToggleTheme, onSearchSelect }: HeaderPr
       <div className="flex items-center gap-2.5">
         <Activity size={15} className="text-ink-faint" />
         <span className="text-[13px] font-semibold text-ink tracking-tight">
-          {stats?.snapshot.projectName ?? "Lensy"}
+          {stats?.snapshot.projectName ?? "Terrain"}
         </span>
       </div>
 

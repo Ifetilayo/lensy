@@ -1,5 +1,5 @@
 import type Database from "better-sqlite3";
-import type { Edge } from "@lensy/graph";
+import type { Edge } from "@terrain/graph";
 
 export class EdgeRepository {
   private insertStmt: Database.Statement;

@@ -21,21 +21,46 @@ importers:
         specifier: ^3.0.5
         version: 3.2.4(@types/node@25.2.3)(jiti@2.6.1)(lightningcss@1.31.1)
 
-  packages/cli:
+  packages/ai:
     dependencies:
-      '@lensy/graph':
+      '@terrain/graph':
         specifier: workspace:*
         version: link:../graph
-      '@lensy/scanner':
-        specifier: workspace:*
-        version: link:../scanner
-      '@lensy/server':
-        specifier: workspace:*
-        version: link:../server
-      '@lensy/store':
+      '@terrain/store':
         specifier: workspace:*
         version: link:../store
-      '@lensy/ui':
+    devDependencies:
+      '@types/node':
+        specifier: ^25.2.3
+        version: 25.2.3
+      tsup:
+        specifier: ^8.4.0
+        version: 8.5.1(jiti@2.6.1)(postcss@8.5.6)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.5
+        version: 3.2.4(@types/node@25.2.3)(jiti@2.6.1)(lightningcss@1.31.1)
+
+  packages/cli:
+    dependencies:
+      '@terrain/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@terrain/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@terrain/scanner':
+        specifier: workspace:*
+        version: link:../scanner
+      '@terrain/server':
+        specifier: workspace:*
+        version: link:../server
+      '@terrain/store':
+        specifier: workspace:*
+        version: link:../store
+      '@terrain/ui':
         specifier: workspace:*
         version: link:../ui
       chalk:
@@ -78,7 +103,7 @@ importers:
 
   packages/scanner:
     dependencies:
-      '@lensy/graph':
+      '@terrain/graph':
         specifier: workspace:*
         version: link:../graph
       fast-glob:
@@ -112,10 +137,13 @@ importers:
       '@fastify/static':
         specifier: ^8.1.0
         version: 8.3.0
-      '@lensy/graph':
+      '@terrain/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@terrain/graph':
         specifier: workspace:*
         version: link:../graph
-      '@lensy/store':
+      '@terrain/store':
         specifier: workspace:*
         version: link:../store
       fastify:
@@ -134,7 +162,7 @@ importers:
 
   packages/store:
     dependencies:
-      '@lensy/graph':
+      '@terrain/graph':
         specifier: workspace:*
         version: link:../graph
       better-sqlite3:

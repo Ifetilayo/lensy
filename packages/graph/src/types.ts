@@ -1,4 +1,4 @@
-/** Canonical types shared across all Lensy packages. */
+/** Canonical types shared across all Terrain packages. */
 
 export type NodeType =
   | "file"

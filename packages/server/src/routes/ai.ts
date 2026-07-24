@@ -4,8 +4,8 @@ import {
   NodeRepository,
   SnapshotRepository,
   LlmCacheRepository,
-} from "@lensy/store";
-import { loadConfig, resolveProvider, enrichEntity } from "@lensy/ai";
+} from "@terrain/store";
+import { loadConfig, resolveProvider, enrichEntity } from "@terrain/ai";
 
 interface AiPluginOptions {
   dbPath: string;

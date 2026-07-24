@@ -21,7 +21,7 @@ export interface LlmConfig {
   costPer1kOutput?: number;
 }
 
-export interface LensyConfig {
+export interface TerrainConfig {
   llm?: LlmConfig;
 }
 
@@ -32,22 +32,22 @@ const DEFAULT_MODELS: Record<ProviderName, string> = {
   google: "gemini-2.0-flash",
 };
 
-/** Load and merge config from .lensyrc (project) → ~/.lensy/config.json (user) → env vars */
-export function loadConfig(projectRoot: string): LensyConfig {
-  const projectConfig = readJsonFile<LensyConfig>(
-    path.join(projectRoot, ".lensyrc")
+/** Load and merge config from .terrainrc (project) → ~/.terrain/config.json (user) → env vars */
+export function loadConfig(projectRoot: string): TerrainConfig {
+  const projectConfig = readJsonFile<TerrainConfig>(
+    path.join(projectRoot, ".terrainrc")
   );
-  const userConfig = readJsonFile<LensyConfig>(getUserConfigPath());
+  const userConfig = readJsonFile<TerrainConfig>(getUserConfigPath());
 
-  // Warn if .lensyrc contains apiKey (shouldn't be committed)
+  // Warn if .terrainrc contains apiKey (shouldn't be committed)
   if (projectConfig?.llm?.apiKey) {
     console.warn(
-      "Warning: .lensyrc contains an apiKey — API keys should only be in env vars or ~/.lensy/config.json"
+      "Warning: .terrainrc contains an apiKey — API keys should only be in env vars or ~/.terrain/config.json"
     );
   }
 
   // Merge: project → user → env vars (env vars win)
-  const merged: LensyConfig = {
+  const merged: TerrainConfig = {
     llm: {
       ...projectConfig?.llm,
       ...userConfig?.llm,
@@ -55,13 +55,13 @@ export function loadConfig(projectRoot: string): LensyConfig {
   };
 
   // Env var overrides (highest priority)
-  const envProvider = process.env.LENSY_LLM_PROVIDER as ProviderName | undefined;
+  const envProvider = process.env.TERRAIN_LLM_PROVIDER as ProviderName | undefined;
   if (envProvider) merged.llm!.provider = envProvider;
 
-  const envBaseUrl = process.env.LENSY_LLM_BASE_URL;
+  const envBaseUrl = process.env.TERRAIN_LLM_BASE_URL;
   if (envBaseUrl) merged.llm!.baseUrl = envBaseUrl;
 
-  const envOllamaUrl = process.env.LENSY_OLLAMA_URL;
+  const envOllamaUrl = process.env.TERRAIN_OLLAMA_URL;
   if (envOllamaUrl) merged.llm!.ollamaUrl = envOllamaUrl;
 
   // Resolve API key from env vars (priority order per provider)
@@ -73,20 +73,20 @@ export function loadConfig(projectRoot: string): LensyConfig {
 
 /**
  * Resolve API key from env vars.
- * Priority: LENSY_API_KEY → LENSY_{PROVIDER}_API_KEY → {PROVIDER}_API_KEY
+ * Priority: TERRAIN_API_KEY → TERRAIN_{PROVIDER}_API_KEY → {PROVIDER}_API_KEY
  */
 function resolveApiKey(provider?: ProviderName): string | undefined {
   // Universal key
-  const universal = process.env.LENSY_API_KEY;
+  const universal = process.env.TERRAIN_API_KEY;
   if (universal) return universal;
 
   if (!provider || provider === "ollama") return undefined;
 
   const providerUpper = provider.toUpperCase();
 
-  // Lensy-specific per-provider
-  const lensyKey = process.env[`LENSY_${providerUpper}_API_KEY`];
-  if (lensyKey) return lensyKey;
+  // Terrain-specific per-provider
+  const terrainKey = process.env[`TERRAIN_${providerUpper}_API_KEY`];
+  if (terrainKey) return terrainKey;
 
   // Vendor-standard fallback
   const vendorKey = process.env[`${providerUpper}_API_KEY`];
@@ -96,18 +96,18 @@ function resolveApiKey(provider?: ProviderName): string | undefined {
 }
 
 /** Auto-detect provider from available env vars and running services */
-export async function detectProvider(config: LensyConfig): Promise<ProviderName | undefined> {
+export async function detectProvider(config: TerrainConfig): Promise<ProviderName | undefined> {
   // If explicitly configured, use that
   if (config.llm?.provider) return config.llm.provider;
 
   // Check env var keys
-  if (process.env.OPENAI_API_KEY || process.env.LENSY_OPENAI_API_KEY || process.env.LENSY_API_KEY) {
+  if (process.env.OPENAI_API_KEY || process.env.TERRAIN_OPENAI_API_KEY || process.env.TERRAIN_API_KEY) {
     return "openai";
   }
-  if (process.env.ANTHROPIC_API_KEY || process.env.LENSY_ANTHROPIC_API_KEY) {
+  if (process.env.ANTHROPIC_API_KEY || process.env.TERRAIN_ANTHROPIC_API_KEY) {
     return "anthropic";
   }
-  if (process.env.GOOGLE_API_KEY || process.env.LENSY_GOOGLE_API_KEY) {
+  if (process.env.GOOGLE_API_KEY || process.env.TERRAIN_GOOGLE_API_KEY) {
     return "google";
   }
 
@@ -131,7 +131,7 @@ export async function detectProvider(config: LensyConfig): Promise<ProviderName 
 }
 
 /** Instantiate the correct LLM provider from config */
-export async function resolveProvider(config: LensyConfig): Promise<LLMProvider | null> {
+export async function resolveProvider(config: TerrainConfig): Promise<LLMProvider | null> {
   const providerName = await detectProvider(config);
   if (!providerName) return null;
 
@@ -173,17 +173,17 @@ export function getDefaultModel(provider: ProviderName): string {
   return DEFAULT_MODELS[provider];
 }
 
-/** Get user config file path: ~/.lensy/config.json */
+/** Get user config file path: ~/.terrain/config.json */
 export function getUserConfigPath(): string {
-  return path.join(os.homedir(), ".lensy", "config.json");
+  return path.join(os.homedir(), ".terrain", "config.json");
 }
 
 /** Read and write user config */
-export function readUserConfig(): LensyConfig {
-  return readJsonFile<LensyConfig>(getUserConfigPath()) ?? {};
+export function readUserConfig(): TerrainConfig {
+  return readJsonFile<TerrainConfig>(getUserConfigPath()) ?? {};
 }
 
-export function writeUserConfig(config: LensyConfig): void {
+export function writeUserConfig(config: TerrainConfig): void {
   const configDir = path.dirname(getUserConfigPath());
   if (!fs.existsSync(configDir)) {
     fs.mkdirSync(configDir, { recursive: true });
@@ -226,7 +226,7 @@ function readJsonFile<T>(filePath: string): T | null {
 }
 
 /** Format config for display, masking API keys */
-export function formatConfig(config: LensyConfig): string {
+export function formatConfig(config: TerrainConfig): string {
   const lines: string[] = [];
   const llm = config.llm;
   if (!llm || Object.keys(llm).length === 0) {

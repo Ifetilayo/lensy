@@ -1,4 +1,4 @@
-import type { RawDocument } from "@lensy/graph";
+import type { RawDocument } from "@terrain/graph";
 
 /**
  * Parse a markdown file to extract title, headings, and content.

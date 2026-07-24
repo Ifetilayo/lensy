@@ -1,10 +1,10 @@
 {
-  "name": "@lensy/cli",
+  "name": "@terrain/cli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "bin": {
-    "lensy": "./dist/index.js"
+    "terrain": "./dist/index.js"
   },
   "scripts": {
     "build": "tsup",
@@ -13,12 +13,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@lensy/scanner": "workspace:*",
-    "@lensy/graph": "workspace:*",
-    "@lensy/store": "workspace:*",
-    "@lensy/server": "workspace:*",
-    "@lensy/ai": "workspace:*",
-    "@lensy/ui": "workspace:*",
+    "@terrain/scanner": "workspace:*",
+    "@terrain/graph": "workspace:*",
+    "@terrain/store": "workspace:*",
+    "@terrain/server": "workspace:*",
+    "@terrain/ai": "workspace:*",
+    "@terrain/ui": "workspace:*",
     "commander": "^13.1.0",
     "chalk": "^5.4.1",
     "ora": "^8.2.0",

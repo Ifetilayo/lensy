@@ -1,4 +1,4 @@
-/** SQL schema for the Lensy store. */
+/** SQL schema for the Terrain store. */
 
 export const SCHEMA_VERSION = 3;
 

@@ -4,8 +4,8 @@ import { Command } from "commander";
 import chalk from "chalk";
 import ora from "ora";
 import open from "open";
-import { scanProject } from "@lensy/scanner";
-import { buildGraph } from "@lensy/graph";
+import { scanProject } from "@terrain/scanner";
+import { buildGraph } from "@terrain/graph";
 import {
   createDatabase,
   getDbPath,
@@ -14,16 +14,16 @@ import {
   SnapshotRepository,
   DocumentRepository,
   LlmCacheRepository,
-} from "@lensy/store";
-import { startServer } from "@lensy/server";
+} from "@terrain/store";
+import { startServer } from "@terrain/server";
 import {
   loadConfig,
   resolveProvider,
   enrichDirectories,
   estimateDirectoryCost,
   formatCostSummary,
-} from "@lensy/ai";
-import type { ProviderName } from "@lensy/ai";
+} from "@terrain/ai";
+import type { ProviderName } from "@terrain/ai";
 
 export const scanCommand = new Command("scan")
   .description("Scan a project directory and build the code graph")
@@ -39,7 +39,7 @@ export const scanCommand = new Command("scan")
     const projectName = path.basename(projectRoot);
 
     console.log(
-      chalk.bold(`\n  Lensy — scanning ${chalk.cyan(projectName)}\n`)
+      chalk.bold(`\n  Terrain — scanning ${chalk.cyan(projectName)}\n`)
     );
 
     // 1. Scan files with tree-sitter
@@ -102,7 +102,7 @@ export const scanCommand = new Command("scan")
     );
 
     // 3. Store in SQLite
-    const storeSpinner = ora("Saving to .lensy/store.db...").start();
+    const storeSpinner = ora("Saving to .terrain/store.db...").start();
 
     const db = createDatabase(projectRoot);
     const snapshotRepo = new SnapshotRepository(db);
@@ -122,7 +122,7 @@ export const scanCommand = new Command("scan")
     edgeRepo.insertMany(graph.edges, snapshot.id);
     documentRepo.insertMany(scanResult.documents, snapshot.id);
 
-    storeSpinner.succeed("Saved to .lensy/store.db");
+    storeSpinner.succeed("Saved to .terrain/store.db");
 
     // 4. AI enrichment (directory-level, default behavior)
     if (options.ai !== false) {
@@ -215,12 +215,12 @@ export const scanCommand = new Command("scan")
       const require = createRequire(import.meta.url);
       let uiDistPath: string;
       try {
-        const uiPkgPath = require.resolve("@lensy/ui/package.json");
+        const uiPkgPath = require.resolve("@terrain/ui/package.json");
         uiDistPath = path.join(path.dirname(uiPkgPath), "dist");
       } catch {
         console.log(
           chalk.dim(
-            `\n  Run ${chalk.cyan("lensy view")} to explore the graph in the browser.\n`
+            `\n  Run ${chalk.cyan("terrain view")} to explore the graph in the browser.\n`
           )
         );
         return;
@@ -245,7 +245,7 @@ export const scanCommand = new Command("scan")
     } else {
       console.log(
         chalk.dim(
-          `\n  Run ${chalk.cyan("lensy view")} to explore the graph in the browser.\n`
+          `\n  Run ${chalk.cyan("terrain view")} to explore the graph in the browser.\n`
         )
       );
     }

@@ -6,7 +6,7 @@ import { configCommand } from "./commands/config.js";
 const program = new Command();
 
 program
-  .name("lensy")
+  .name("terrain")
   .description("Local-first codebase comprehension platform")
   .version("0.1.0");
 

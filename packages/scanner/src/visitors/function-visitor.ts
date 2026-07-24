@@ -1,7 +1,7 @@
 import type { SyntaxNode } from "../parser.js";
-import type { RawFunction } from "@lensy/graph";
+import type { RawFunction } from "@terrain/graph";
 import { parseJSDoc, parseInlineComments } from "../jsdoc-parser.js";
-import type { Documentation } from "@lensy/graph";
+import type { Documentation } from "@terrain/graph";
 
 /**
  * Extract function declarations and arrow function expressions from a tree-sitter AST.

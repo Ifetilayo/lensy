@@ -9,7 +9,7 @@ const DEFAULT_IGNORE = [
   "**/build/**",
   "**/.git/**",
   "**/.next/**",
-  "**/.lensy/**",
+  "**/.terrain/**",
   "**/*.min.js",
   "**/*.d.ts",
   "**/coverage/**",

@@ -4,7 +4,7 @@ import {
   NodeRepository,
   EdgeRepository,
   SnapshotRepository,
-} from "@lensy/store";
+} from "@terrain/store";
 
 interface GraphPluginOptions {
   dbPath: string;
@@ -23,7 +23,7 @@ export async function graphRoutes(
   app.get("/graph", async (_request, reply) => {
     const snapshot = snapshots.getLatest();
     if (!snapshot) {
-      return reply.code(404).send({ error: "No snapshot found. Run `lensy scan` first." });
+      return reply.code(404).send({ error: "No snapshot found. Run `terrain scan` first." });
     }
 
     return {
